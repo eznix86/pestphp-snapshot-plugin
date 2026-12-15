@@ -1,0 +1,66 @@
+{
+    "name": "eznix86/pestphp-snapshot-plugin",
+    "description": "Readable snapshot review for Pest: new snapshots fail until accepted, changed text snapshots show a line diff.",
+    "keywords": ["php", "pest", "plugin", "snapshot", "testing", "birdie"],
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "pestphp/pest": "^5.3.7",
+        "pestphp/pest-plugin": "^5.0.0"
+    },
+    "require-dev": {
+        "pestphp/pest-dev-tools": "^5.0.0",
+        "pestphp/pest-plugin-rector": "^5.1.0",
+        "rector/rector": "^2.9.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Eznix86\\PestphpSnapshotPlugin\\": "src/"
+        },
+        "files": [
+            "src/Autoload.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Eznix86\\PestphpSnapshotPlugin\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true,
+        "preferred-install": "dist",
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "scripts": {
+        "install-git-hooks": "@php scripts/install-git-hooks.php",
+        "post-install-cmd": [
+            "@install-git-hooks"
+        ],
+        "post-update-cmd": [
+            "@install-git-hooks"
+        ],
+        "refacto": "rector",
+        "lint": "pint",
+        "test:fix": [
+            "@test:refacto:fix",
+            "@test:lint:fix"
+        ],
+        "test:refacto": "rector --dry-run",
+        "test:lint": "pint --test",
+        "test:refacto:fix": "rector",
+        "test:lint:fix": "pint",
+        "test:types": "phpstan analyse --ansi --memory-limit=-1",
+        "test:unit": "pest --compact --colors=always",
+        "test": [
+            "@test:refacto",
+            "@test:lint",
+            "@test:types",
+            "@test:unit"
+        ]
+    }
+}

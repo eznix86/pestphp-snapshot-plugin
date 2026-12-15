@@ -1,0 +1,6 @@
+error: unknown key
+  ╭─ config/app.php
+  │
+2 │     'name' => 'shop',
+3 │     'debgu' => true,
+  │     ^^^^^^^ did you mean "debug"?
