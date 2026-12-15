@@ -70,7 +70,22 @@ Change one number, and one bar moves in the diff:
 ----+---------------------------------------------------------------------------
 ```
 
-The input is an array of label to number. The longest bar is 32 cells wide.
+The input is an array of label to number. By default the longest bar is 32 cells wide.
+
+Pass `scale:` to draw one cell per `scale` units. Then a change to one number moves only its own bar, so the diff stays small. A bar can be longer than 32 cells, because nothing is hidden.
+
+```php
+$visits = ['Mon' => 1200, 'Tue' => 1850, 'Wed' => 960, 'Thu' => 2400];
+
+expect($visits)->asChart(scale: 100)->toMatchSnapshot();
+```
+
+```
+Mon │ ████████████ 1200
+Tue │ ███████████████████ 1850
+Wed │ ██████████ 960
+Thu │ ████████████████████████ 2400
+```
 
 ### asTable
 
@@ -105,6 +120,8 @@ expect([120, 180, 150, 240, 300, 270])->asSparkline()->toMatchSnapshot();
 ```
 
 The input is a list of numbers. A flat series gives the lowest level.
+
+Pass `scale:` to give each value the level `round(value / scale)`, so a change to one number moves only its own level. Values at or below zero get the lowest level. A value above `7 * scale` throws an `InvalidArgumentException` that names the value and the largest value the scale allows. Raise the scale when that happens. Nothing is clipped.
 
 ### asJson
 
@@ -232,7 +249,7 @@ New and changed snapshots are written. Pest marks those tests as incomplete. Aft
   + new snapshot
 ```
 
-Review the same changes in git, then commit the files. With `--parallel`, the plugin prints no diffs. It tells you to run without `--parallel` instead.
+Review the same changes in git, then commit the files. The summary also works with `--parallel`.
 
 Binary snapshots, such as screenshots, are handled by Pest or by the plugin that made them. They get no text diff.
 
