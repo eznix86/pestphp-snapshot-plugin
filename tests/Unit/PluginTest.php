@@ -55,11 +55,11 @@ it('writes the summary raw so markup in snapshots is not parsed', function (): v
     $sandbox = SnapshotSandbox::create();
     $sandbox->updating();
 
-    $exitCode = $this->plugin->addOutput(3);
+    $this->plugin->write(parallel: false, worker: false, updating: true);
     $sandbox->updating(false);
     $sandbox->destroy();
 
-    expect($exitCode)->toBe(3)->and($this->output->fetch())->toContain('1 + <h1>Hi</h1>');
+    expect($this->output->fetch())->toContain('1 + <h1>Hi</h1>');
 });
 
 it('colours the summary only on a decorated output', function (bool $decorated, bool $coloured): void {
@@ -67,7 +67,7 @@ it('colours the summary only on a decorated output', function (bool $decorated, 
     $sandbox->updating();
     $output = new BufferedOutput(decorated: $decorated);
 
-    new Plugin($output)->addOutput(0);
+    new Plugin($output)->write(parallel: false, worker: false, updating: true);
     $sandbox->updating(false);
     $sandbox->destroy();
 

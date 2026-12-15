@@ -24,13 +24,18 @@ final class Plugin implements AddsOutput
 
     public function addOutput(int $exitCode): int
     {
-        $summary = $this->summary(Parallel::isEnabled(), Parallel::isWorker(), PestSnapshotFlag::$updateSnapshots, new Renderer($this->output->isDecorated()));
+        $this->write(Parallel::isEnabled(), Parallel::isWorker(), PestSnapshotFlag::$updateSnapshots);
+
+        return $exitCode;
+    }
+
+    public function write(bool $parallel, bool $worker, bool $updating): void
+    {
+        $summary = $this->summary($parallel, $worker, $updating, new Renderer($this->output->isDecorated()));
 
         if ($summary !== '') {
             $this->output->write($summary, true, OutputInterface::OUTPUT_RAW);
         }
-
-        return $exitCode;
     }
 
     public function summary(bool $parallel, bool $worker, bool $updating, Renderer $renderer): string
