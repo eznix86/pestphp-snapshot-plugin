@@ -13,6 +13,10 @@ The plugin builds on Pest's own `toMatchSnapshot`. Storage, file names and the `
 composer require --dev eznix86/pestphp-snapshot-plugin
 ```
 
+## Commit your snapshots
+
+Commit `tests/.pest/snapshots`. Do not add it to `.gitignore`. A snapshot is the accepted result of a test, so the team must share it. CI fails on a missing snapshot, so a forgotten file shows up in the pull request.
+
 ## Use
 
 ```php
@@ -150,7 +154,7 @@ Write a function that returns a string, and snapshot the result. See [tests/Exam
 ```
 -- new snapshot ----------------------------------------------------------------
 
-  snapshot: tests/.pest/snapshots/Demo/PageTest/it_renders_the_page.snap
+  snapshot: tests/.pest/snapshots/Feature/PageTest/it_renders_the_page.snap
 
 ----+---------------------------------------------------------------------------
   1 + <h1>Hello</h1>
@@ -165,7 +169,7 @@ Write a function that returns a string, and snapshot the result. See [tests/Exam
 ```
 -- mismatched snapshots --------------------------------------------------------
 
-  snapshot: tests/.pest/snapshots/Demo/PageTest/it_renders_the_page.snap
+  snapshot: tests/.pest/snapshots/Feature/PageTest/it_renders_the_page.snap
 
 ----+---------------------------------------------------------------------------
   1 | <h1>Hello</h1>
@@ -186,7 +190,49 @@ Colours show only when the terminal supports them.
 vendor/bin/pest --update-snapshots
 ```
 
-New and changed snapshots are written. Pest marks those tests as incomplete. Run the tests again, review the diff in git, then commit the files.
+New and changed snapshots are written. Pest marks those tests as incomplete. After the run, the plugin prints what changed in each text snapshot:
+
+```
+   WARN  Tests\Examples\NumbersChartTest
+  … it draws monthly sales as horizontal bars → Snapshot updated at [tests/.pest/snapshots/… 0.01s
+  … it draws monthly sales as a sparkline → Snapshot unchanged at [tests/.pest/snapshots/Examples/NumbersChartTest/it_draws_monthly_sales_as_a_sparkline.snap]
+  … it snapshots a flat series with a bar chart and a titled sparkline → Snapshot unchanged at [tests/.pest/snapshots/Examples/NumbersChartTest/it_snapshots_a_flat_series_with_a_bar_chart_and_a_titled_sparkline.snap]. Snapshot unchanged at [tests/.pest/snapshots/Examples/NumbersChartTest/it_snapshots_a_flat_series_with_a_bar_chart_and_a_titled_sparkline__sparkline.snap]
+  ────────────────────────────────────────────────────────────────────────────────────────────────
+   INCOMPLETE  Tests\Examples\NumbersChartTest > it draws monthly sales as horizontal bars
+  Snapshot updated at [tests/.pest/snapshots/Examples/NumbersChartTest/it_draws_monthly_sales_as_horizontal_bars.snap]
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────
+   INCOMPLETE  Tests\Examples\NumbersChartTest > it draws monthly sales as a sparkline
+  Snapshot unchanged at [tests/.pest/snapshots/Examples/NumbersChartTest/it_draws_monthly_sales_as_a_sparkline.snap]
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────
+   INCOMPLETE  Tests\Examples\NumbersChartTest > it snapshots a flat series with a bar chart and…
+  Snapshot unchanged at [tests/.pest/snapshots/Examples/NumbersChartTest/it_snapshots_a_flat_series_with_a_bar_chart_and_a_titled_sparkline.snap]. Snapshot unchanged at [tests/.pest/snapshots/Examples/NumbersChartTest/it_snapshots_a_flat_series_with_a_bar_chart_and_a_titled_sparkline__sparkline.snap]
+
+  Tests:    3 incomplete (4 assertions)
+  Duration: 0.14s
+
+  Updated snapshots
+
+-- mismatched snapshots --------------------------------------------------------
+
+  snapshot: tests/.pest/snapshots/Examples/NumbersChartTest/it_draws_monthly_sales_as_horizontal_bars.snap
+
+----+---------------------------------------------------------------------------
+  1 | Jan │ █████████████ 120
+  2 | Feb │ ███████████████████ 180
+  3 - Mar │ ████████████████ 150
+  3 + Mar │ ██████                60
+  4 | Apr │ ██████████████████████████ 240
+  5 | May │ ████████████████████████████████ 300
+  6 | Jun │ █████████████████████████████ 270
+----+---------------------------------------------------------------------------
+
+  - accepted snapshot
+  + new snapshot
+```
+
+Review the same changes in git, then commit the files. With `--parallel`, the plugin prints no diffs. It tells you to run without `--parallel` instead.
 
 Binary snapshots, such as screenshots, are handled by Pest or by the plugin that made them. They get no text diff.
 

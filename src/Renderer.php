@@ -15,7 +15,7 @@ final readonly class Renderer
         return new self(getenv('NO_COLOR') === false && (getenv('FORCE_COLOR') !== false || self::isTerminal()));
     }
 
-    public function newSnapshot(string $path, string $content): string
+    public function newSnapshot(string $path, string $content, bool $hint = true): string
     {
         $lines = [];
 
@@ -23,16 +23,16 @@ final readonly class Renderer
             $lines[] = new DiffLine(LineKind::New, $i + 1, $text);
         }
 
-        return $this->box('new snapshot', $path, $lines, ['Run Pest with --update-snapshots to accept it.']);
+        return $this->box('new snapshot', $path, $lines, $hint ? ['Run Pest with --update-snapshots to accept it.'] : []);
     }
 
-    public function mismatch(string $path, string $old, string $new): string
+    public function mismatch(string $path, string $old, string $new, bool $hint = true): string
     {
         return $this->box(
             'mismatched snapshots',
             $path,
             Diff::lines($old, $new),
-            ['- accepted snapshot', '+ new snapshot', 'Run Pest with --update-snapshots to accept the change.'],
+            ['- accepted snapshot', '+ new snapshot', ...($hint ? ['Run Pest with --update-snapshots to accept the change.'] : [])],
         );
     }
 

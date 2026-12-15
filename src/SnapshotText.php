@@ -23,7 +23,7 @@ final readonly class SnapshotText
             default => null,
         };
 
-        return is_string($text) && self::isText($text) ? self::normalize($text) : null;
+        return is_string($text) && self::isText($text) ? $text : null;
     }
 
     public static function fromStored(string $stored): ?string
@@ -36,7 +36,7 @@ final readonly class SnapshotText
         return mb_check_encoding($text, 'UTF-8') && ! str_contains($text, "\0");
     }
 
-    private static function normalize(string $text): string
+    public static function normalize(string $text): string
     {
         return strtr($text, ["\r\n" => "\n", "\r" => "\n"]);
     }
