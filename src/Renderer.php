@@ -65,9 +65,9 @@ final readonly class Renderer
         $number = str_pad((string) $line->number, $gutter, ' ', STR_PAD_LEFT);
 
         return match ($line->kind) {
-            LineKind::New => $this->paint($number.' + '.$line->text, '32'),
-            LineKind::Old => $this->paint($number.' - '.$line->text, '31'),
-            LineKind::Shared => $this->paint($number, '2').' | '.$line->text,
+            LineKind::New => $this->paint(rtrim($number.' + '.$line->text), '32'),
+            LineKind::Old => $this->paint(rtrim($number.' - '.$line->text), '31'),
+            LineKind::Shared => $this->paint($number, '2').rtrim(' | '.$line->text),
         };
     }
 

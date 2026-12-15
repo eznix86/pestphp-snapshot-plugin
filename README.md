@@ -123,6 +123,53 @@ The input is a list of numbers. A flat series gives the lowest level.
 
 Pass `scale:` to give each value the level `round(value / scale)`, so a change to one number moves only its own level. Values at or below zero get the lowest level. A value above `7 * scale` throws an `InvalidArgumentException` that names the value and the largest value the scale allows. Raise the scale when that happens. Nothing is clipped.
 
+### asPlot
+
+```php
+expect(fn (float $t): float => $t * $t * (3 - 2 * $t))->asPlot(steps: 37, height: 32)->toMatchSnapshot();
+```
+
+```
+                                  ●●●
+                                ●●
+                              ●●
+                             ●
+                            ●
+                           ●
+                          ●
+                         ●
+                        ●
+                       ●
+                      ●
+
+                     ●
+                    ●
+                   ●
+
+                  ●
+                 ●
+                ●
+               ●
+
+              ●
+             ●
+            ●
+           ●
+          ●
+         ●
+        ●
+       ●
+     ●●
+   ●●
+●●●
+```
+
+Each sample is one column with one dot. The top row is the highest value and the bottom row is the lowest. A changed sample only moves its own dot, so the diff touches only its old row and its new row.
+
+The input is a list of numbers, or a callable with `steps:` of at least 2. The callable is sampled at `t = 0`, then evenly up to `t = 1`. By default the plot has 32 rows. Use `height:` to change it. A flat series is drawn on one row.
+
+Pass `scale:` to put a value on level `round(value / scale)`. The plot then has one row per level, from the highest level to the lowest, with no cap. Negative values work. `scale:` and `height:` cannot be used together.
+
 ### asJson
 
 ```php
