@@ -15,6 +15,7 @@ final readonly class SnapshotSandbox
         public string $directory,
         private SnapshotRepository $original,
         private bool $originalFlag,
+        private string|false $originalNoColor,
     ) {}
 
     public static function create(): self
@@ -23,7 +24,8 @@ final readonly class SnapshotSandbox
         $directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'pestphp-snapshot-'.bin2hex(random_bytes(6));
         mkdir($directory);
 
-        $sandbox = new self($directory, $suite->snapshots, PestSnapshotFlag::$updateSnapshots);
+        $sandbox = new self($directory, $suite->snapshots, PestSnapshotFlag::$updateSnapshots, getenv('NO_COLOR'));
+        putenv('NO_COLOR=1');
         $suite->snapshots = new SnapshotRepository($suite->rootPath, $directory, '.pest/snapshots');
         PestSnapshotFlag::$updateSnapshots = false;
 
@@ -67,6 +69,7 @@ final readonly class SnapshotSandbox
     {
         TestSuite::getInstance()->snapshots = $this->original;
         PestSnapshotFlag::$updateSnapshots = $this->originalFlag;
+        putenv($this->originalNoColor === false ? 'NO_COLOR' : 'NO_COLOR='.$this->originalNoColor);
         $this->remove($this->directory);
     }
 
