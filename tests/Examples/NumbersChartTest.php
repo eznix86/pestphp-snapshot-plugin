@@ -17,3 +17,9 @@ it('snapshots a flat series with a bar chart and a titled sparkline', function (
         ->and([50, 50, 50])->asSparkline()
         ->toMatchSnapshot(as: 'sparkline');
 });
+
+it('keeps bars comparable between runs with a fixed scale', function (): void {
+    $visits = ['Mon' => 1200, 'Tue' => 1850, 'Wed' => 960, 'Thu' => 2400];
+
+    expect($visits)->asChart(scale: 100)->toMatchSnapshot();
+});

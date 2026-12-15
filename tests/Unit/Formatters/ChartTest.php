@@ -41,3 +41,35 @@ it('rejects bad input', function (mixed $input, string $message): void {
     'negative value' => [['a' => -1], 'must not be negative'],
     'non string key' => [[1, 2], 'labels must be strings'],
 ]);
+
+it('draws one cell per scale unit and pads nothing', function (): void {
+    $expected = <<<'EOF'
+    Jan   │ ██ 20
+    Feb   │ █████ 50
+    March │ 0
+    EOF;
+
+    expect(Chart::render(['Jan' => 20, 'Feb' => 50, 'March' => 0], 10))->toBe($expected);
+});
+
+it('lets bars grow beyond 32 cells with a scale', function (): void {
+    $bar = str_repeat('█', 40);
+    $expected = <<<EOF
+    a │ {$bar} 400
+    EOF;
+
+    expect(Chart::render(['a' => 400], 10))->toBe($expected);
+});
+
+it('moves only its own bar when the largest value changes under a fixed scale', function (): void {
+    $before = explode("\n", Chart::render(['Jan' => 20, 'Feb' => 50, 'Mar' => 100], 10));
+    $after = explode("\n", Chart::render(['Jan' => 20, 'Feb' => 50, 'Mar' => 1000], 10));
+
+    expect(array_slice($after, 0, 2))->toBe(array_slice($before, 0, 2))
+        ->and($after[2])->not->toBe($before[2])
+        ->and(mb_substr_count($after[2], '█'))->toBe(100);
+});
+
+it('rejects a scale that is not above zero', function (float $scale): void {
+    expect(fn (): string => Chart::render(['a' => 1], $scale))->toThrow(InvalidArgumentException::class, 'greater than zero');
+})->with([0.0, -1.0]);

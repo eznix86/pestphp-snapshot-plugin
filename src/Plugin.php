@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace Eznix86\PestphpSnapshotPlugin;
 
 use Pest\Contracts\Plugins\AddsOutput;
+use Pest\Contracts\Plugins\HandlesArguments;
+use Pest\Plugins\Concerns\HandleArguments;
 use Pest\Plugins\Parallel;
 use Pest\Plugins\Snapshot as PestSnapshotFlag;
 use Symfony\Component\Console\Output\OutputInterface;
 
-final class Plugin implements AddsOutput
+final class Plugin implements AddsOutput, HandlesArguments
 {
-    private const string PARALLEL_NOTE = 'Run without --parallel to see the snapshot diffs.';
+    use HandleArguments;
+
+    private const string RUN_DIRECTORY = 'SNAPSHOT_CHANGES_DIRECTORY';
 
     private static SnapshotChanges $changes;
 
@@ -19,33 +23,42 @@ final class Plugin implements AddsOutput
 
     public static function changes(): SnapshotChanges
     {
-        return self::$changes ??= new SnapshotChanges;
+        self::$changes ??= SnapshotChanges::forRun(Parallel::isWorker(), Parallel::getGlobal('UPDATE_SNAPSHOTS') === true, Parallel::getGlobal(self::RUN_DIRECTORY));
+
+        return self::$changes;
+    }
+
+    public function handleArguments(array $arguments): array
+    {
+        if (! Parallel::isWorker() && Parallel::isEnabled() && $this->hasArgument('--update-snapshots', $arguments)) {
+            $directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'pestphp-snapshot-'.bin2hex(random_bytes(8));
+            mkdir($directory);
+            Parallel::setGlobal(self::RUN_DIRECTORY, $directory);
+        }
+
+        return $arguments;
     }
 
     public function addOutput(int $exitCode): int
     {
-        $this->write(Parallel::isEnabled(), Parallel::isWorker(), PestSnapshotFlag::$updateSnapshots);
+        $this->write(Parallel::isWorker(), PestSnapshotFlag::$updateSnapshots);
 
         return $exitCode;
     }
 
-    public function write(bool $parallel, bool $worker, bool $updating): void
+    public function write(bool $worker, bool $updating): void
     {
-        $summary = $this->summary($parallel, $worker, $updating, new Renderer($this->output->isDecorated()));
+        $summary = $this->summary($worker, $updating, new Renderer($this->output->isDecorated()));
 
         if ($summary !== '') {
             $this->output->write($summary, true, OutputInterface::OUTPUT_RAW);
         }
     }
 
-    public function summary(bool $parallel, bool $worker, bool $updating, Renderer $renderer): string
+    public function summary(bool $worker, bool $updating, Renderer $renderer): string
     {
         if ($worker || ! $updating) {
             return '';
-        }
-
-        if ($parallel) {
-            return "\n  ".self::PARALLEL_NOTE."\n";
         }
 
         $changes = self::changes()->flush();

@@ -10,27 +10,42 @@ final readonly class Chart
 {
     private const int BAR_WIDTH = 32;
 
-    public static function render(mixed $series): string
+    public static function render(mixed $series, ?float $scale = null): string
     {
+        if ($scale !== null && $scale <= 0) {
+            throw new InvalidArgumentException('The chart scale must be greater than zero.');
+        }
+
         $values = self::validate($series);
         $labelWidth = max(array_map(mb_strlen(...), array_keys($values)));
+        $cellsFor = self::cells($values, $scale);
         $valueWidth = max(array_map(static fn (int|float $value): int => strlen((string) $value), $values));
-        $max = max($values);
 
         $rows = [];
 
         foreach ($values as $label => $value) {
-            $cells = $max > 0 ? (int) round($value / $max * self::BAR_WIDTH) : 0;
+            $bar = str_repeat('█', $cellsFor[$label]);
 
-            $rows[] = sprintf(
-                '%s │ %s %s',
-                mb_str_pad((string) $label, $labelWidth),
-                str_pad(str_repeat('█', $cells), self::BAR_WIDTH),
-                str_pad((string) $value, $valueWidth, ' ', STR_PAD_LEFT),
-            );
+            $rows[] = $scale === null
+                ? sprintf('%s │ %s %s', mb_str_pad((string) $label, $labelWidth), str_pad($bar, self::BAR_WIDTH), str_pad((string) $value, $valueWidth, ' ', STR_PAD_LEFT))
+                : sprintf('%s │ %s%s', mb_str_pad((string) $label, $labelWidth), $bar === '' ? '' : $bar.' ', $value);
         }
 
         return implode("\n", $rows);
+    }
+
+    /**
+     * @param  non-empty-array<string, int|float>  $values
+     * @return non-empty-array<string, int<0, max>>
+     */
+    private static function cells(array $values, ?float $scale): array
+    {
+        $max = max($values);
+
+        return array_map(
+            static fn (int|float $value): int => max(0, (int) round($scale === null ? ($max > 0 ? $value / $max * self::BAR_WIDTH : 0) : $value / $scale)),
+            $values,
+        );
     }
 
     /**

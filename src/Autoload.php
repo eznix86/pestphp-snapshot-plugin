@@ -31,9 +31,9 @@ if (function_exists('expect')) {
         )->match($this->value, $message, $as, $next); // @phpstan-ignore variable.undefined, property.nonObject
     });
 
-    expect()->extend('asChart', function (): Expectation {
+    expect()->extend('asChart', function (?float $scale = null): Expectation {
         /** @var Expectation<mixed> $this */
-        $this->value = Chart::render($this->value);
+        $this->value = Chart::render($this->value, $scale);
 
         return $this;
     });
@@ -45,9 +45,9 @@ if (function_exists('expect')) {
         return $this;
     });
 
-    expect()->extend('asSparkline', function (): Expectation {
+    expect()->extend('asSparkline', function (?float $scale = null): Expectation {
         /** @var Expectation<mixed> $this */
-        $this->value = Sparkline::render($this->value);
+        $this->value = Sparkline::render($this->value, $scale);
 
         return $this;
     });

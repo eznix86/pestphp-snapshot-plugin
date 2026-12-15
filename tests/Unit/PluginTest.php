@@ -20,7 +20,7 @@ afterEach(function (): void {
 });
 
 it('prints a diff for a changed snapshot and a box for a new one', function (): void {
-    $summary = $this->plugin->summary(false, false, true, new Renderer);
+    $summary = $this->plugin->summary(false, true, new Renderer);
 
     expect($summary)
         ->toContain('Updated snapshots')
@@ -33,29 +33,30 @@ it('prints a diff for a changed snapshot and a box for a new one', function (): 
 });
 
 it('prints nothing when Pest is not updating', function (): void {
-    expect($this->plugin->summary(false, false, false, new Renderer))->toBe('');
+    expect($this->plugin->summary(false, false, new Renderer))->toBe('');
 });
 
 it('prints nothing when there are no changes', function (): void {
     Plugin::changes()->flush();
 
-    expect($this->plugin->summary(false, false, true, new Renderer))->toBe('');
+    expect($this->plugin->summary(false, true, new Renderer))->toBe('');
 });
 
 it('prints nothing in a parallel worker', function (): void {
-    expect($this->plugin->summary(true, true, true, new Renderer))->toBe('');
+    expect($this->plugin->summary(true, true, new Renderer))->toBe('');
 });
 
-it('prints one line in the main process of a parallel run', function (): void {
-    expect($this->plugin->summary(true, false, true, new Renderer))
-        ->toBe("\n  Run without --parallel to see the snapshot diffs.\n");
+it('leaves the arguments alone and creates no run directory outside a parallel run', function (): void {
+    $arguments = ['pest', '--update-snapshots'];
+
+    expect($this->plugin->handleArguments($arguments))->toBe($arguments);
 });
 
 it('writes the summary raw so markup in snapshots is not parsed', function (): void {
     $sandbox = SnapshotSandbox::create();
     $sandbox->updating();
 
-    $this->plugin->write(parallel: false, worker: false, updating: true);
+    $this->plugin->write(worker: false, updating: true);
     $sandbox->updating(false);
     $sandbox->destroy();
 
@@ -67,7 +68,7 @@ it('colours the summary only on a decorated output', function (bool $decorated, 
     $sandbox->updating();
     $output = new BufferedOutput(decorated: $decorated);
 
-    new Plugin($output)->write(parallel: false, worker: false, updating: true);
+    new Plugin($output)->write(worker: false, updating: true);
     $sandbox->updating(false);
     $sandbox->destroy();
 

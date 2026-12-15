@@ -35,3 +35,8 @@ it('snapshots the rendered text', function (): void {
 it('fails with the formatter message on bad input', function (): void {
     expect(fn () => expect([])->asChart())->toThrow(InvalidArgumentException::class, 'non-empty array');
 });
+
+it('passes the scale to the formatters as a named argument', function (): void {
+    expect(['a' => 30])->asChart(scale: 10)->toBe('a │ ███ 30')
+        ->and([10, 20])->asSparkline(scale: 10)->toBe('▂▃');
+});
