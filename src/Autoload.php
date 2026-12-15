@@ -7,6 +7,7 @@ namespace Eznix86\PestphpSnapshotPlugin;
 use Closure;
 use Eznix86\PestphpSnapshotPlugin\Formatters\Chart;
 use Eznix86\PestphpSnapshotPlugin\Formatters\Json;
+use Eznix86\PestphpSnapshotPlugin\Formatters\Plot;
 use Eznix86\PestphpSnapshotPlugin\Formatters\Sparkline;
 use Eznix86\PestphpSnapshotPlugin\Formatters\Table;
 use Pest\Expectation;
@@ -48,6 +49,13 @@ if (function_exists('expect')) {
     expect()->extend('asSparkline', function (?float $scale = null): Expectation {
         /** @var Expectation<mixed> $this */
         $this->value = Sparkline::render($this->value, $scale);
+
+        return $this;
+    });
+
+    expect()->extend('asPlot', function (?int $steps = null, ?float $scale = null, ?int $height = null): Expectation {
+        /** @var Expectation<mixed> $this */
+        $this->value = Plot::render($this->value, $steps, $scale, $height);
 
         return $this;
     });

@@ -40,3 +40,8 @@ it('passes the scale to the formatters as a named argument', function (): void {
     expect(['a' => 30])->asChart(scale: 10)->toBe('a │ ███ 30')
         ->and([10, 20])->asSparkline(scale: 10)->toBe('▂▃');
 });
+
+it('plots a list and a callable through the expectation', function (): void {
+    expect([0, 1])->asPlot(scale: 1)->toBe(" ●\n●")
+        ->and(fn (float $t): float => $t)->asPlot(steps: 2, height: 2)->toBe(" ●\n●");
+});
