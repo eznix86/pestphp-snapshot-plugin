@@ -62,12 +62,9 @@ it('renders a profile page and escapes the name', function (): void {
 });
 
 it('renders an API response as pretty JSON', function (): void {
-    $response = [
-        'data' => ['id' => 7, 'name' => 'Ann', 'roles' => ['editor', 'owner']],
-        'meta' => ['page' => 1, 'total' => 1],
-    ];
+    $body = '{"data":{"id":7,"name":"Ann","roles":["editor","owner"]},"meta":{"page":1,"total":1}}';
 
-    $this->assertMatchesSnapshot(json_encode($response, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+    expect($body)->asJson()->toMatchSnapshot();
 });
 
 it('renders console command output as a status table', function (): void {

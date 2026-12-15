@@ -1,6 +1,0 @@
-error: value out of range
-   ╭─ config/limits.php
-   │
- 9 │ line 9
-10 │ line 10
-   │      ^^ must be between 1 and 9

@@ -31,16 +31,16 @@ A second `toMatchSnapshot()` call in one test is stored as `__2`. A title is sto
 
 `toMatchSnapshot(string $message = '', ?string $as = null)` keeps the signature of Pest.
 
-## Examples
+## Format values before you snapshot
 
-Do not snapshot a raw value. Turn it into text that a person can review. Then a diff shows the change at a glance. This is the idea behind Birdie.
+A reviewer reads text, so make the text easy to read. Four formatters turn a value into text inside the expectation. Then `toMatchSnapshot()` and the other string expectations chain after them.
 
-### A chart
+### asChart
 
 ```php
-it('draws monthly sales as horizontal bars', function () {
-    expect(firstHalf()->bars())->toMatchSnapshot();
-});
+$sales = ['Jan' => 120, 'Feb' => 180, 'Mar' => 150, 'Apr' => 240, 'May' => 300, 'Jun' => 270];
+
+expect($sales)->asChart()->toMatchSnapshot();
 ```
 
 ```
@@ -66,48 +66,84 @@ Change one number, and one bar moves in the diff:
 ----+---------------------------------------------------------------------------
 ```
 
-### A diagnostic
+The input is an array of label to number. The longest bar is 32 cells wide.
+
+### asTable
 
 ```php
-it('points at the bad token in a config file', function () {
-    $diagnostic = new Diagnostic('unknown key', 'config/app.php', $source, 3, 5, 7, 'did you mean "debug"?');
+$lines = [
+    ['item' => 'Standing desk', 'qty' => 2, 'unit' => number_format(549, 2), 'total' => number_format(1098, 2)],
+    ['item' => 'Cable tray', 'qty' => 4, 'unit' => number_format(12.5, 2), 'total' => number_format(50, 2)],
+    ['item' => 'Delivery', 'qty' => 1, 'unit' => number_format(40, 2), 'total' => number_format(40, 2)],
+];
 
-    expect($diagnostic->render())->toMatchSnapshot();
-});
+expect($lines)->asTable()->toMatchSnapshot();
 ```
 
 ```
-error: unknown key
-  ╭─ config/app.php
-  │
-2 │     'name' => 'shop',
-3 │     'debgu' => true,
-  │     ^^^^^^^ did you mean "debug"?
-```
-
-### An invoice
-
-```php
-it('renders an invoice with subtotal, VAT and total', function () {
-    expect($invoice->render())->toMatchSnapshot();
-});
-```
-
-```
-Invoice 2024-0042
-
-Description    Qty    Unit     Total
+item           qty    unit     total
 ------------------------------------
 Standing desk    2  549.00  1,098.00
 Cable tray       4   12.50     50.00
 Delivery         1   40.00     40.00
-------------------------------------
-Subtotal                    1,188.00
-VAT 20%                       237.60
-Total                       1,425.60
 ```
 
-More examples are in [tests/Examples](tests/Examples): HTML, JSON and console output. Their snapshots are committed in `tests/.pest/snapshots/Examples`.
+The input is a list of rows with the same keys. A column is right aligned when every cell is a number or a formatted number such as `1,098.00`, `-12.5` or `20%`. Other columns are left aligned. `null` shows as empty.
+
+### asSparkline
+
+```php
+expect([120, 180, 150, 240, 300, 270])->asSparkline()->toMatchSnapshot();
+```
+
+```
+▁▃▂▆█▇
+```
+
+The input is a list of numbers. A flat series gives the lowest level.
+
+### asJson
+
+```php
+$body = '{"data":{"id":7,"name":"Ann","roles":["editor","owner"]},"meta":{"page":1,"total":1}}';
+
+expect($body)->asJson()->toMatchSnapshot();
+```
+
+```
+{
+    "data": {
+        "id": 7,
+        "name": "Ann",
+        "roles": [
+            "editor",
+            "owner"
+        ]
+    },
+    "meta": {
+        "page": 1,
+        "total": 1
+    }
+}
+```
+
+The input is an array, an object, or a JSON string.
+
+### Use a formatter alone
+
+Each formatter is a small class with a `render()` method. It does not need `expect`.
+
+```php
+use Eznix86\PestphpSnapshotPlugin\Formatters\Chart;
+
+$text = Chart::render(['Jan' => 120, 'Feb' => 180]);
+```
+
+The classes are `Chart`, `Table`, `Sparkline` and `Json`. They throw `InvalidArgumentException` on input they cannot draw, such as an empty array.
+
+### Your own format
+
+Write a function that returns a string, and snapshot the result. See [tests/Examples/OutputTest.php](tests/Examples/OutputTest.php) for an HTML page and a console status table. More examples are in [tests/Examples](tests/Examples).
 
 ## A new snapshot
 

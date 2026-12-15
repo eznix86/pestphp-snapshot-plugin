@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Eznix86\PestphpSnapshotPlugin;
 
 use Closure;
+use Eznix86\PestphpSnapshotPlugin\Formatters\Chart;
+use Eznix86\PestphpSnapshotPlugin\Formatters\Json;
+use Eznix86\PestphpSnapshotPlugin\Formatters\Sparkline;
+use Eznix86\PestphpSnapshotPlugin\Formatters\Table;
+use Pest\Expectation;
 use Pest\Plugin;
 use Pest\Plugins\Snapshot as PestSnapshotFlag;
 use Pest\TestSuite;
@@ -23,5 +28,33 @@ if (function_exists('expect')) {
             Renderer::detect(),
             PestSnapshotFlag::$updateSnapshots,
         )->match($this->value, $message, $as, $next); // @phpstan-ignore variable.undefined, property.nonObject
+    });
+
+    expect()->extend('asChart', function (): Expectation {
+        /** @var Expectation<mixed> $this */
+        $this->value = Chart::render($this->value);
+
+        return $this;
+    });
+
+    expect()->extend('asTable', function (): Expectation {
+        /** @var Expectation<mixed> $this */
+        $this->value = Table::render($this->value);
+
+        return $this;
+    });
+
+    expect()->extend('asSparkline', function (): Expectation {
+        /** @var Expectation<mixed> $this */
+        $this->value = Sparkline::render($this->value);
+
+        return $this;
+    });
+
+    expect()->extend('asJson', function (): Expectation {
+        /** @var Expectation<mixed> $this */
+        $this->value = Json::render($this->value);
+
+        return $this;
     });
 }
