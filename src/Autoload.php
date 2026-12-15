@@ -10,11 +10,11 @@ use Eznix86\PestphpSnapshotPlugin\Formatters\Json;
 use Eznix86\PestphpSnapshotPlugin\Formatters\Sparkline;
 use Eznix86\PestphpSnapshotPlugin\Formatters\Table;
 use Pest\Expectation;
-use Pest\Plugin;
+use Pest\Plugin as PestPlugin;
 use Pest\Plugins\Snapshot as PestSnapshotFlag;
 use Pest\TestSuite;
 
-Plugin::uses(InteractsWithSnapshot::class);
+PestPlugin::uses(InteractsWithSnapshot::class);
 
 function assertMatchesSnapshot(mixed $value, ?string $title = null): void
 {
@@ -27,6 +27,7 @@ if (function_exists('expect')) {
             TestSuite::getInstance()->snapshots,
             Renderer::detect(),
             PestSnapshotFlag::$updateSnapshots,
+            Plugin::changes(),
         )->match($this->value, $message, $as, $next); // @phpstan-ignore variable.undefined, property.nonObject
     });
 

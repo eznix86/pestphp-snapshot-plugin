@@ -27,6 +27,13 @@
             "Eznix86\\PestphpSnapshotPlugin\\Tests\\": "tests/"
         }
     },
+    "extra": {
+        "pest": {
+            "plugins": [
+                "Eznix86\\PestphpSnapshotPlugin\\Plugin"
+            ]
+        }
+    },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "config": {

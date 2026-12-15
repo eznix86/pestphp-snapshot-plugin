@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Eznix86\PestphpSnapshotPlugin\Tests\Support;
 
+use Eznix86\PestphpSnapshotPlugin\Plugin;
 use Pest\Plugins\Snapshot as PestSnapshotFlag;
 use Pest\Repositories\SnapshotRepository;
 use Pest\TestSuite;
@@ -39,6 +40,16 @@ final readonly class SnapshotSandbox
         $this->forgetRecordedChanges();
     }
 
+    /**
+     * @return list<string>
+     */
+    public function recordedChanges(): array
+    {
+        $test = TestSuite::getInstance()->test;
+
+        return $test instanceof TestCase ? \Closure::bind(fn (): array => $this->__snapshotChanges, $test, $test::class)() : [];
+    }
+
     private function forgetRecordedChanges(): void
     {
         $test = TestSuite::getInstance()->test;
@@ -67,6 +78,7 @@ final readonly class SnapshotSandbox
 
     public function destroy(): void
     {
+        Plugin::changes()->flush();
         TestSuite::getInstance()->snapshots = $this->original;
         PestSnapshotFlag::$updateSnapshots = $this->originalFlag;
         putenv($this->originalNoColor === false ? 'NO_COLOR' : 'NO_COLOR='.$this->originalNoColor);
