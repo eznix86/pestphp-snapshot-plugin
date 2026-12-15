@@ -1,6 +1,6 @@
 {
     "name": "eznix86/pestphp-snapshot-plugin",
-    "description": "Readable snapshot review for Pest: new snapshots fail until accepted, changed text snapshots show a line diff.",
+    "description": "Automated snapshot testing for Pest. Capture expected values once and compare them on every future run, without writing them by hand.",
     "keywords": ["php", "pest", "plugin", "snapshot", "testing", "birdie"],
     "type": "library",
     "license": "MIT",
